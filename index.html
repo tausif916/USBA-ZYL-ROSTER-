@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sylhet Airport Daily Roster</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f9;--panel:#fff;--ink:#12212e;--mute:#5d6e7c;--line:#d6dee5;--accent:#12507a;--accent-ink:#fff;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161d;--panel:#16212b;--ink:#e6edf3;--mute:#93a4b3;--line:#27384a;--accent:#5aa9dc;--accent-ink:#06121b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161d;--panel:#16212b;--ink:#e6edf3;--mute:#93a4b3;--line:#27384a;--accent:#5aa9dc;--accent-ink:#06121b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:600px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:19px;margin:6px 0 12px;font-weight:700}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=date]{flex:1;min-width:0}
+input,select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+button{cursor:pointer}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acts{display:flex;gap:8px;margin:12px 0}.acts button{flex:1}
+.warn{color:#b3261e;font-size:13px;margin:6px 0;min-height:1em}
+.stage{overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+/* The card is the exported image: fixed light colours on purpose */
+#card{background:#fff;color:#12212e;width:100%;font-family:"IBM Plex Sans",system-ui,sans-serif}
+#card .hd{background:#12507a;color:#fff;padding:14px 18px;display:flex;gap:14px;align-items:center}
+#card .lg{width:64px;height:64px;border-radius:10px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#card .lg img{max-width:100%;max-height:100%;object-fit:contain}
+#card .lg.empty{background:transparent;border:2px dashed rgba(255,255,255,.55)}
+#card .hd em{display:block;font-style:normal;font-weight:700;font-size:21px;line-height:1.2}
+#card .hd b{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#card .hd span{font-size:14px;opacity:.9}
+#card .cols{display:grid;grid-template-columns:1fr 1fr}
+#card .col{padding:12px 14px 14px}
+#card .col+.col{border-left:2px solid #d6dee5}
+#card .st{font-weight:700;font-size:15px;padding-bottom:6px;margin-bottom:8px;border-bottom:3px solid}
+#card .m .st{border-color:#12507a}#card .e .st{border-color:#c9772b}
+#card .st small{display:block;font-weight:500;font-size:12.5px;color:#4b5b68}
+#card .p{padding:6px 0;border-bottom:1px solid #e8edf1}
+#card .p b{display:block;font-weight:600;font-size:14px}
+#card .p i{font-style:normal;font-size:12px;color:#5d6e7c}
+#card .off{padding:10px 18px;background:#f3f6f9;font-size:13px;color:#33424f;border-top:1px solid #d6dee5}
+#card .ft{padding:9px 18px;font-size:12px;color:#5d6e7c;display:flex;justify-content:space-between;gap:8px}
+h2{font-size:16px;margin:22px 0 8px}
+.row{display:grid;grid-template-columns:1fr 112px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mute);font-size:12.5px}
+.note{color:var(--mute);font-size:13px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 10px;font-size:12.5px;border-radius:999px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#card .p u{display:block;text-decoration:none;font-size:12px;color:#12507a;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Sylhet Airport roster</h1>
+<div class="bar">
+  <button id="prev" aria-label="Previous day">‹</button>
+  <input type="date" id="date" aria-label="Roster date">
+  <button id="next" aria-label="Next day">›</button>
+</div>
+<div class="stage"><div id="card"></div></div>
+<div class="warn" id="warn"></div>
+<div class="acts">
+  <button class="pri" id="dl">Download PNG</button>
+  <button id="share">Share</button>
+</div>
+<input id="by" placeholder="Prepared by (optional)" style="width:100%" aria-label="Prepared by">
+<div style="display:flex;gap:8px;margin-top:8px"><input type="file" id="logo" accept="image/*" aria-label="Upload logo" style="flex:1;min-width:0"><button id="nologo">Remove logo</button></div>
+<h2>Adjust today’s roster</h2>
+<p class="note">Auto alternates everyone between shifts each day. Pick Off, Morning or Evening to override for this date only.</p>
+<button id="auto" style="width:100%;margin:10px 0 0">Auto-assign all roles</button>
+<div id="list"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+var STAFF=[
+["Md. Ragib Rahman","Deputy Manager",0],
+["Muhammed Belayet Ali Limon","Assistant Manager",1],
+["Marjan Ahmed Chowdhury","Assistant Manager",1],
+["Tausif Ismail","Senior Executive",2],
+["Sahim Ahmed Khan","Senior Executive",2],
+["Burhan Bahar Chowdhury","Senior Executive",2],
+["Md. Jahid Hossain","Executive",3],
+["Jui Das","Executive",3],
+["Md Asif Khan","Executive",3],
+["Jubayer Ahmed","Executive",3],
+["Mohammad Mehdi Islam","Executive",3],
+["Jannatul Shimu","Executive",3],
+["Rasel Miah","Executive",3],
+["Akash Ahmed","Executive",3]];
+var KEY="sylhet-roster-v1",store={ov:{},by:"",roles:{}};
+var ROLES=["Duty Manager","Supervisor","Trim","Check-in","Boarding","532","534","536","538","540","542","544"];
+var RAMP={M:["532","534","536"],E:["538","540","542","544"]};
+try{var s=localStorage.getItem(KEY);if(s)store=JSON.parse(s)}catch(e){}
+store.roles=store.roles||{};store.ov=store.ov||{};
+var LOGO="";try{LOGO=localStorage.getItem(KEY+"-logo")||""}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+$("date").value=iso(new Date());$("by").value=store.by||"";
+function dayNum(v){var p=v.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}
+function pretty(v){var p=v.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}
+function plan(v){
+  var n=dayNum(v),o=store.ov[v]||{},r={M:[],E:[],O:[]};
+  STAFF.forEach(function(p,i){
+    var c=o[i]||"A",sh=c==="A"?(((i+n)%2===0)?"M":"E"):c;
+    r[sh].push(i);
+  });
+  return r;
+}
+function rl(v,i){var a=(store.roles[v]||{})[i]||[],o=[],rp=[];ROLES.forEach(function(x){if(a.indexOf(x)>=0){if(/^\d+$/.test(x))rp.push(x);else o.push(x)}});if(rp.length)o.push("Ramp "+rp.join(", "));return o.join(" · ")}
+function li(i){var t=rl($("date").value,i);return '<div class="p"><b>'+STAFF[i][0]+'</b><i>'+STAFF[i][1]+'</i>'+(t?'<u>'+t+'</u>':'')+'</div>'}
+function chips(v,i,sh){var a=(store.roles[v]||{})[i]||[];return '<div class="chips">'+ROLES.filter(function(x){return !/^\d+$/.test(x)||RAMP[sh].indexOf(x)>=0}).map(function(x){return '<button class="chip'+(a.indexOf(x)>=0?' on':'')+'" data-r="'+x+'" data-p="'+i+'">'+(/^\d+$/.test(x)?'Ramp '+x:x)+'</button>'}).join("")+'</div>'}
+function render(){
+  var v=$("date").value;if(!v)return;
+  var r=plan(v);
+  var offTxt="<b>Day off: "+r.O.length+" of "+STAFF.length+" staff</b>"+(r.O.length?" – "+r.O.map(function(i){return STAFF[i][0]}).join(", "):"");
+  $("card").innerHTML=
+   '<div class="hd"><div class="lg'+(LOGO?'':' empty')+'">'+(LOGO?'<img src="'+LOGO+'" alt="">':'')+'</div><div><em>US-Bangla Airlines</em><b>Sylhet Airport Daily Roster</b><span>'+pretty(v)+'</span></div></div>'+
+   '<div class="cols"><div class="col m"><div class="st">Morning<small>06:30 – 15:30 · '+r.M.length+' staff</small></div>'+r.M.map(li).join("")+'</div>'+
+   '<div class="col e"><div class="st">Evening<small>14:00 – 23:00 · '+r.E.length+' staff</small></div>'+r.E.map(li).join("")+'</div></div>'+
+   '<div class="off">'+offTxt+'</div>'+
+   '<div class="ft"><span>'+(store.by?"Prepared by "+store.by:"")+'</span><span>Sylhet Station</span></div>';
+  var w=[];
+  ["M","E"].forEach(function(k){if(!r[k].some(function(i){return STAFF[i][2]<=2}))w.push((k==="M"?"Morning":"Evening")+" has no manager or senior executive.")});
+  $("warn").textContent=w.join(" ");
+  var o=store.ov[v]||{};
+  $("list").innerHTML=STAFF.map(function(p,i){
+    var c=o[i]||"A";
+    return '<div class="row"><div>'+p[0]+'<small>'+p[1]+'</small></div><select data-i="'+i+'" aria-label="Shift for '+p[0]+'">'+
+     [["A","Auto"],["M","Morning"],["E","Evening"],["O","Off"]].map(function(x){return '<option value="'+x[0]+'"'+(c===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'+(c==="O"?"":chips(v,i,r.M.indexOf(i)>=0?"M":"E"))+'</div>';
+  }).join("");
+}
+$("list").addEventListener("click",function(e){var r=e.target.getAttribute("data-r");if(r===null)return;var v=$("date").value,i=e.target.getAttribute("data-p"),m=store.roles[v]=store.roles[v]||{},a=m[i]=m[i]||[],k=a.indexOf(r);if(k>=0)a.splice(k,1);else a.push(r);save();render()});
+$("logo").addEventListener("change",function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);LOGO=c.toDataURL("image/png");try{localStorage.setItem(KEY+"-logo",LOGO)}catch(e){}render()};im.src=rd.result};rd.readAsDataURL(f)});
+$("nologo").onclick=function(){LOGO="";try{localStorage.removeItem(KEY+"-logo")}catch(e){}$("logo").value="";render()};
+$("auto").onclick=function(){
+  var v=$("date").value,r=plan(v),old=store.roles[v]||{},nr={};
+  
+  function add(i,x){var a=nr[i]=nr[i]||[];if(a.indexOf(x)<0)a.push(x)}
+  ["M","E"].forEach(function(k){
+    var g=r[k];if(!g.length)return;
+    var s=g.slice().sort(function(a,b){return STAFF[a][2]-STAFF[b][2]});
+    var dm=s[0],sup=s[1]!==undefined?s[1]:s[0],rest=g.filter(function(i){return i!==dm&&i!==sup});if(!rest.length)rest=g;
+    var j=((dayNum(v)*3)+(k==="E"?1:0))%rest.length;function nx(){return rest[j++%rest.length]}
+    add(dm,"Duty Manager");add(sup,"Supervisor");add(nx(),"Trim");add(nx(),"Check-in");add(nx(),"Check-in");add(nx(),"Boarding");add(nx(),"Boarding");RAMP[k].forEach(function(f){add(nx(),f)});
+  });
+  store.roles[v]=nr;save();render();
+};
+$("list").addEventListener("change",function(e){
+  var v=$("date").value,i=e.target.getAttribute("data-i");if(i===null)return;
+  store.ov[v]=store.ov[v]||{};
+  if(e.target.value==="A")delete store.ov[v][i];else store.ov[v][i]=e.target.value;
+  save();render();
+});
+$("by").addEventListener("input",function(){store.by=this.value.trim();save();render()});
+$("date").addEventListener("change",render);
+function step(d){var p=$("date").value.split("-"),t=new Date(+p[0],+p[1]-1,+p[2]+d);$("date").value=iso(t);render()}
+$("prev").onclick=function(){step(-1)};$("next").onclick=function(){step(1)};
+function makeCanvas(){var el=$("card");return html2canvas(el,{scale:1080/el.offsetWidth,backgroundColor:"#ffffff"})}
+$("dl").onclick=function(){
+  makeCanvas().then(function(c){var a=document.createElement("a");a.download="sylhet-roster-"+$("date").value+".png";a.href=c.toDataURL("image/png");a.click()})
+  .catch(function(){$("warn").textContent="Could not create the image. Take a screenshot of the roster instead."});
+};
+$("share").onclick=function(){
+  makeCanvas().then(function(c){c.toBlob(function(b){
+    var f=new File([b],"sylhet-roster-"+$("date").value+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+    else $("warn").textContent="Sharing isn’t supported here. Use Download PNG."
+  })}).catch(function(){$("warn").textContent="Could not create the image."});
+};
+render();
+</script>
+</body>
+</html>
